@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-main: #f8fafc;
+    --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 0;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Force Tabular Numerals for financial precision across the entire ERP */
+  .tabular-nums, input[type="number"], .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Print Styles for A4 Tax Invoices and Salary Slips */
+@media print {
+  body, html {
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    color: #000 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide app shell, sidebar, modals and navigation */
+  .no-print, header, aside, #app-sidebar, #app-header, .dialog-backdrop {
+    display: none !important;
+  }
+
+  /* Make printable invoice area full page A4 */
+  #printableInvoiceArea, .printable-slip {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 24px !important;
+    background: white !important;
+    color: #1e293b !important;
+    z-index: 99999 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  #printableInvoiceArea input, 
+  #printableInvoiceArea select,
+  #printableInvoiceArea textarea {
+    border: none !important;
+    background: transparent !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    padding: 0 !important;
+  }
+}

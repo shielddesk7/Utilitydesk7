@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Apna Vyapar - Security Enterprise ERP & Billing (v5.0)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .sidebar-item.active { background-color: #1e40af; color: white; border-left: 4px solid #60a5fa; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    #invQrBox img, #invQrBox canvas { width: 84px; height: 84px; }
+    @media print {
+        body, html { height: auto !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
+        body * { visibility: hidden; }
+        #printableInvoiceArea, #printableInvoiceArea * { visibility: visible; }
+        #printableInvoiceArea { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; margin: 0; padding: 15px; background: white; z-index: 9999; box-shadow: none !important; border: none !important; }
+        .no-print { display: none !important; }
+        #printableInvoiceArea input, #printableInvoiceArea select { border: none !important; background: transparent !important; appearance: none; -webkit-appearance: none; padding: 0 !important; }
+    }
+</style>
+</head>
+<body class="bg-slate-100 h-screen flex overflow-hidden min-w-[1200px]">
+
+<!-- SIDEBAR -->
+<aside class="w-64 bg-slate-900 text-slate-300 flex flex-col shadow-xl z-20 shrink-0 no-print">
+    <div class="h-16 flex items-center px-4 bg-slate-950 border-b border-slate-800">
+        <div class="flex items-center space-x-3 overflow-hidden">
+            <div id="sidebarLogoBox" class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow shrink-0 overflow-hidden border border-slate-700"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="overflow-hidden">
+                <span id="sidebarBrandName" class="font-bold text-white tracking-wide block truncate text-sm">Security ERP</span>
+                <span class="text-[11px] text-emerald-400 font-medium block">Enterprise v5.0</span>
+            </div>
+        </div>
+    </div>
+    <nav class="flex-1 py-3 space-y-1 overflow-y-auto">
+        <div class="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Core Workspace</div>
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-item active w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-chart-pie w-6 text-center mr-2"></i> Dashboard & Analytics</button>
+        <button onclick="switchTab('billing')" id="nav-billing" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-file-invoice-dollar w-6 text-center mr-2 text-emerald-400"></i> Attendance Billing</button>
+        <button onclick="switchTab('history')" id="nav-history" class="sidebar-item w-full flex items-center justify-between px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition">
+            <div class="flex items-center"><i class="fa-solid fa-clock-rotate-left w-6 text-center mr-2 text-sky-400"></i> Invoice History</div>
+            <span id="navBadgeInvoices" class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+        <div class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Operations & HR</div>
+        <button onclick="switchTab('payroll')" id="nav-payroll" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-users-gear w-6 text-center mr-2 text-indigo-400"></i> Guards Salary & Payout</button>
+        <button onclick="switchTab('expenses')" id="nav-expenses" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-wallet w-6 text-center mr-2 text-rose-400"></i> Office Exp & Bank Recon</button>
+        <div class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Catalogs & Masters</div>
+        <button onclick="switchTab('services')" id="nav-services" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-screwdriver-wrench w-6 text-center mr-2 text-cyan-400"></i> Services & SAC Master</button>
+        <button onclick="switchTab('parties')" id="nav-parties" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-building-user w-6 text-center mr-2 text-purple-400"></i> Client Party Khata</button>
+        <div class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Administration</div>
+        <button onclick="switchTab('company-setup')" id="nav-company-setup" class="sidebar-item w-full flex items-center px-5 py-2.5 text-sm font-medium hover:bg-slate-800 transition"><i class="fa-solid fa-building-shield w-6 text-center mr-2 text-blue-400"></i> Multi-Firm Setup & Logo</button>
+    </nav>
+    <div class="p-3 bg-slate-950 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+        <span><i class="fa-solid fa-circle text-emerald-500 text-[9px] mr-1"></i> Multi-Firm Active</span>
+        <span id="clockDisplay" class="font-mono text-slate-300"></span>
+    </div>
+</aside>
+
+<div class="flex-1 flex flex-col overflow-hidden">
+    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shadow-sm z-10 shrink-0 no-print">
+        <div class="flex items-center space-x-3">
+            <div class="flex items-center bg-slate-100 border border-slate-300 rounded-lg px-3 py-1.5">
+                <i class="fa-solid fa-building text-blue-600 mr-2.5"></i>
+                <div>
+                    <div class="text-[10px] text-slate-500 uppercase font-semibold leading-none">Active Firm / Company</div>
+                    <select id="activeCompanySelect" onchange="changeActiveCompany(this.value)" class="bg-transparent font-bold text-slate-800 text-sm focus:outline-none cursor-pointer pr-2 mt-0.5 max-w-[280px] truncate"></select>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2.5 shrink-0">
+            <button onclick="switchTab('company-setup')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-semibold flex items-center"><i class="fa-solid fa-gear mr-1.5"></i> Manage Firms</button>
+            <button onclick="switchTab('billing'); newInvoice();" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center shadow-sm"><i class="fa-solid fa-plus mr-1.5"></i> Create Attendance Bill</button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6">
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content active space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 to-blue-900 rounded-xl p-6 text-white shadow-md flex items-center justify-between">
+            <div class="flex items-center space-x-5">
+                <div id="dashLogoBox" class="w-20 h-20 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-shield-halved text-3xl text-blue-300"></i></div>
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider bg-blue-500/30 border border-blue-400/40 px-2.5 py-0.5 rounded-full text-blue-200 font-semibold">Active Security Firm</span>
+                    <h1 id="dashCompanyName" class="text-2xl font-bold mt-1.5">No Firm Selected</h1>
+                    <p id="dashCompanySub" class="text-xs text-slate-300 mt-1"></p>
+                </div>
+            </div>
+            <div class="text-right space-y-1 bg-white/10 p-4 rounded-lg border border-white/15 shrink-0">
+                <div class="flex items-center justify-end space-x-2 text-xs text-slate-300">
+                    <span>Period:</span>
+                    <select id="dashMonthSelect" onchange="dashMonth = this.value; renderDashboard();" class="bg-slate-800 text-white text-xs rounded px-2 py-1 border border-slate-600"></select>
+                </div>
+                <div class="text-xs text-slate-300">Net Profit / Loss</div>
+                <div id="dashNetProfitBadge" class="text-sm font-bold text-emerald-300">₹ 0.00</div>
+                <div id="dashGstNumber" class="text-xs font-mono text-amber-300 mt-1"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-5 gap-5">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">To Collect (Client Dues)</p>
+                <h3 id="kpiReceivable" class="text-xl font-bold text-emerald-600 mt-1">₹ 0.00</h3>
+                <p id="kpiPartyCount" class="text-xs text-slate-400 mt-3">All-time outstanding</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Billing (ex-GST)</p>
+                <h3 id="kpiBilling" class="text-xl font-bold text-blue-700 mt-1">₹ 0.00</h3>
+                <p id="kpiBillingSub" class="text-xs text-slate-400 mt-3">0 invoices</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Guards Salary (Gross)</p>
+                <h3 id="kpiSalaryTotal" class="text-xl font-bold text-indigo-600 mt-1">₹ 0.00</h3>
+                <p id="kpiSalarySub" class="text-xs text-slate-400 mt-3">Net payable: ₹ 0.00</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Office Expenses</p>
+                <h3 id="kpiExpenseTotal" class="text-xl font-bold text-rose-600 mt-1">₹ 0.00</h3>
+                <p class="text-xs text-slate-400 mt-3">Rent, Fuel & Utilities</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Guards on Payroll</p>
+                <h3 id="kpiGuardsCount" class="text-xl font-bold text-cyan-600 mt-1">0 Guards</h3>
+                <p class="text-xs text-slate-400 mt-3">Unique guards in period</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-8 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+                    <span><i class="fa-solid fa-chart-bar text-blue-600 mr-2"></i> Month-wise Billing vs Costs (last 6 months)</span>
+                    <span class="text-[11px] font-normal flex items-center space-x-3"><span><span class="inline-block w-2.5 h-2.5 bg-emerald-500 rounded-sm mr-1"></span>Billing</span><span><span class="inline-block w-2.5 h-2.5 bg-rose-500 rounded-sm mr-1"></span>Salary + Exp</span></span>
+                </h3>
+                <div id="dashboardGraphContainer" class="h-60 flex items-end justify-between px-4 pt-6 pb-2 bg-slate-50 rounded-lg border border-slate-100"></div>
+            </div>
+            <div class="col-span-4 space-y-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> Compliance Terms</h3>
+                    <pre id="dashTermsPreview" class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 whitespace-pre-wrap font-sans max-h-32 overflow-y-auto"></pre>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm mb-1"><i class="fa-solid fa-database text-slate-700 mr-2"></i> Backup & Restore</h3>
+                    <p class="text-[11px] text-slate-500 mb-3">Browser data clear hone par sab ud jata hai. Weekly backup download karke rakhein.</p>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="exportBackup()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-download mr-1"></i> Download</button>
+                        <label class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-upload mr-1"></i> Restore
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BILLING -->
+    <section id="tab-billing" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm no-print">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Security Attendance-Based Billing Generator</h2>
+                    <p class="text-xs text-slate-500">Guards × attendance se invoice auto-calculate — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow"><i class="fa-solid fa-print mr-1.5"></i> Print Professional A4 Invoice</button>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4 no-print h-fit">
+                <h3 class="font-bold text-slate-800 text-sm pb-2 border-b border-slate-100 flex items-center justify-between">
+                    <span><i class="fa-solid fa-pen-nib text-blue-600 mr-1.5"></i> Invoice Parameters</span>
+                    <span class="text-[11px] text-blue-600 font-mono font-bold" id="lblInvoiceNo">VIP/101</span>
+                </h3>
+                <div id="editingBanner" class="hidden text-[11px] bg-amber-100 text-amber-800 border border-amber-300 rounded-lg px-3 py-1.5 font-semibold"></div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tax Mode *</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnModeGst" onclick="setInvoiceTaxMode('gst')" class="py-2 text-xs font-bold rounded-lg border"><i class="fa-solid fa-percent mr-1"></i> GST Tax Invoice</button>
+                        <button type="button" id="btnModeNonGst" onclick="setInvoiceTaxMode('nongst')" class="py-2 text-xs font-bold rounded-lg border"><i class="fa-solid fa-receipt mr-1"></i> Non-GST Estimate</button>
+                    </div>
+                </div>
+                <div id="supplyTypeBox">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Supply Type</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnIntra" onclick="setSupplyType('intra')" class="py-1.5 text-[11px] font-bold rounded-lg border">Intra-State (CGST+SGST)</button>
+                        <button type="button" id="btnInter" onclick="setSupplyType('inter')" class="py-1.5 text-[11px] font-bold rounded-lg border">Inter-State (IGST)</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Billing Month *</label>
+                        <input type="month" id="invPeriod" onchange="onPeriodChange()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Invoice Date *</label>
+                        <input type="date" id="invDate" onchange="renderInvoiceBuilder(false)" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-700">Select Client / Society *</label>
+                        <button onclick="switchTab('parties')" class="text-[11px] text-purple-600 hover:underline font-semibold">+ Add Client</button>
+                    </div>
+                    <select id="invPartySelect" onchange="onPartySelected()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg font-medium"><option value="">-- Choose Client Party --</option></select>
+                </div>
+                <div id="invPartyDetailsBox" class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1"></div>
+
+                <div class="bg-amber-50/60 p-3.5 rounded-xl border border-amber-200 space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-800"><i class="fa-solid fa-user-shield text-amber-600 mr-1"></i> Add Guard Post & Attendance</label>
+                    <select id="catalogServiceSelect" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"><option value="">-- Select Guard Service Type --</option></select>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div><label class="block text-[10px] font-semibold text-slate-600">No. of Guards</label><input type="number" id="attGuards" value="1" min="1" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded text-center font-bold"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-600">Month Days</label><input type="number" id="attMonthDays" value="30" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded text-center font-bold"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-600">Duty Days</label><input type="number" id="attPresentDays" value="30" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded text-center font-bold"></div>
+                    </div>
+                    <button type="button" onclick="addAttendanceServiceToBill()" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-xs font-semibold shadow-sm">+ Calculate & Add Attendance Line</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode *</label>
+                        <select id="invPayMode" onchange="renderInvoiceBuilder(false)" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg">
+                            <option value="Credit / Udhaar">Credit (Client Ledger)</option>
+                            <option value="UPI / QR Code">UPI / QR Code</option>
+                            <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">TDS % (optional)</label>
+                        <input type="number" step="0.1" min="0" id="invTds" value="0" oninput="calculateTotals()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                    <button onclick="newInvoice()" class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-semibold"><i class="fa-solid fa-rotate-right mr-1"></i> Reset</button>
+                    <button onclick="saveAndRecordInvoice()" class="px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow"><i class="fa-solid fa-floppy-disk mr-1"></i> Save & Record Sale</button>
+                </div>
+            </div>
+
+            <div class="col-span-8 bg-white rounded-xl border border-slate-300 shadow-xl p-10 overflow-x-auto text-slate-800" id="printableInvoiceArea">
+                <div class="flex items-start justify-between border-b-2 border-slate-900 pb-6 mb-6">
+                    <div class="flex items-center space-x-5">
+                        <div id="invPrintLogoBox" class="w-20 h-20 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-shield-halved text-3xl text-slate-400"></i></div>
+                        <div>
+                            <h2 id="invPrintCompName" class="text-2xl font-black text-slate-900 uppercase tracking-wide"></h2>
+                            <p id="invPrintCompTagline" class="text-xs text-blue-700 font-bold uppercase tracking-wider mt-0.5"></p>
+                            <p id="invPrintCompAddress" class="text-xs text-slate-600 mt-1"></p>
+                            <p id="invPrintCompContact" class="text-xs text-slate-600 mt-0.5"></p>
+                            <p id="invPrintCompGst" class="text-xs font-mono font-bold text-slate-800 mt-1"></p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <h1 id="invPrintTitle" class="text-3xl font-black text-blue-900 uppercase tracking-wider">TAX INVOICE</h1>
+                        <p class="text-xs font-mono font-bold text-slate-700 mt-1.5">Invoice No: <span id="invPrintNo" class="text-blue-700"></span></p>
+                        <p class="text-xs text-slate-600 mt-0.5">Date: <span id="invPrintDate" class="font-medium"></span></p>
+                        <p class="text-xs text-slate-600 mt-0.5">Billing Period: <span id="invPrintPeriod" class="font-semibold"></span></p>
+                        <div id="invPrintTypeBadge" class="mt-2.5 inline-block bg-blue-100 text-blue-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded uppercase"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 text-xs">
+                    <div>
+                        <h4 class="font-bold uppercase tracking-wider text-[11px] text-blue-900 mb-1.5">Billed To (Client / Society):</h4>
+                        <div id="invPrintPartyName" class="font-extrabold text-slate-900 text-sm">-- Select Client Party --</div>
+                        <div id="invPrintPartyAddress" class="text-slate-600 mt-0.5"></div>
+                        <div id="invPrintPartyGst" class="font-mono text-slate-700 mt-1 font-semibold"></div>
+                    </div>
+                    <div class="flex justify-between items-start border-l border-slate-200 pl-4">
+                        <div>
+                            <h4 class="font-bold uppercase tracking-wider text-[11px] text-emerald-900 mb-1.5">Bank & UPI Payment Details:</h4>
+                            <div class="text-slate-700">Mode: <span id="invPrintPayMode" class="font-bold"></span></div>
+                            <div id="invPrintBankInfo" class="text-slate-600 mt-0.5 font-mono"></div>
+                            <div id="invPrintUpiInfo" class="text-slate-600 mt-0.5 font-mono"></div>
+                        </div>
+                        <div id="invQrBox" class="shrink-0 ml-3"></div>
+                    </div>
+                </div>
+
+                <table class="w-full text-left border-collapse mb-6 text-xs">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-[11px] font-bold uppercase">
+                            <th class="py-3 px-2 text-center w-8">#</th>
+                            <th class="py-3 px-2">Guard Service Description</th>
+                            <th class="py-3 px-2 text-center w-20">SAC</th>
+                            <th class="py-3 px-2 text-center w-14">Guards</th>
+                            <th class="py-3 px-2 text-center w-28">Days (Duty / Month)</th>
+                            <th class="py-3 px-2 text-right w-28">Rate (₹)</th>
+                            <th class="py-3 px-2 text-center gst-col w-16">GST %</th>
+                            <th class="py-3 px-2 text-right w-28">Amount (₹)</th>
+                            <th class="py-3 px-1 w-6 no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="invItemsTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+
+                <div class="mb-6 no-print flex items-center justify-between">
+                    <button onclick="addBlankInvoiceRow()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold border border-slate-300">+ Add Manual Line Item</button>
+                    <span class="text-[11px] text-slate-400">Per Month rate = (Rate ÷ Month Days) × Duty Days × Guards. Per Shift rate = Rate × Shifts × Guards.</span>
+                </div>
+
+                <div class="flex justify-between items-start border-t border-slate-300 pt-4 mb-6 gap-6">
+                    <div class="text-xs text-slate-600 flex-1">
+                        <div class="font-bold text-slate-800 text-[11px] uppercase mb-0.5">Amount in Words</div>
+                        <div id="invAmountWords" class="italic"></div>
+                    </div>
+                    <div class="w-80 space-y-2 text-xs text-slate-800 shrink-0">
+                        <div class="flex justify-between"><span class="font-semibold">Subtotal Amount:</span><span id="invSubtotal" class="font-mono font-bold">₹ 0.00</span></div>
+                        <div id="invGstSummaryRows" class="space-y-1.5"></div>
+                        <div class="flex justify-between border-t-2 border-slate-900 pt-2 text-sm font-black text-slate-900"><span>Grand Total:</span><span id="invGrandTotal" class="font-mono text-blue-900 text-base">₹ 0.00</span></div>
+                        <div id="invTdsRows" class="space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 border-t border-slate-200 pt-6 mt-6 items-end text-xs">
+                    <div>
+                        <h4 class="font-bold text-slate-800 uppercase tracking-wider text-[11px] mb-1">Terms & Conditions:</h4>
+                        <pre id="invPrintTerms" class="text-[11px] text-slate-600 font-sans whitespace-pre-wrap leading-relaxed"></pre>
+                    </div>
+                    <div class="text-right space-y-8">
+                        <div class="text-xs text-slate-800 font-semibold">For <span id="invSignCompanyName" class="font-bold"></span></div>
+                        <div class="text-[11px] text-slate-500 border-t border-slate-400 pt-1 inline-block px-10 font-semibold">Authorized Signatory</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Invoice History</h2>
+                    <p class="text-xs text-slate-500">Saved bills ko dobara kholo, edit/print karo ya delete karo — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+            <input type="text" id="searchInvoices" oninput="renderHistoryTable()" placeholder="Search invoice no / client..." class="px-3 py-2 text-xs border border-slate-300 rounded-lg w-64">
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                    <th class="py-3 px-4">Invoice No</th><th class="py-3 px-3">Date</th><th class="py-3 px-3">Period</th><th class="py-3 px-3">Client</th><th class="py-3 px-3">Payment</th><th class="py-3 px-3 text-right">Total</th><th class="py-3 px-4 text-right">Actions</th>
+                </tr></thead>
+                <tbody id="historyTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PAYROLL -->
+    <section id="tab-payroll" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-users-gear"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Guards Salary & Payroll Management</h2>
+                    <p class="text-xs text-slate-500">Guard-wise attendance, advance, PF/ESI deduction aur net payout — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-500">Month:</span>
+                <input type="month" id="payFilterMonth" onchange="renderPayrollTable()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg">
+                <button onclick="document.getElementById('payFilterMonth').value=''; renderPayrollTable();" class="px-2 py-2 text-xs bg-slate-100 rounded-lg">All</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm h-fit space-y-3">
+                <h3 class="font-bold text-slate-800 text-sm pb-2 border-b border-slate-100"><i class="fa-solid fa-user-plus text-indigo-600 mr-1.5"></i> Add / Edit Guard Payroll</h3>
+                <form id="payrollForm" onsubmit="savePayroll(event)" class="space-y-3">
+                    <input type="hidden" id="payId">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Guard Full Name *</label><input type="text" id="payGuardName" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Post / Client</label><input type="text" id="payPost" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mobile *</label><input type="text" id="payPhone" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Monthly Salary ₹</label><input type="number" step="0.01" id="payMonthly" required value="12000" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded font-bold"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Present Days</label><input type="number" step="0.5" id="payDays" required value="30" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded text-center"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Month Days</label><input type="number" id="payMonthDays" value="30" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded text-center"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Advance ₹</label><input type="number" step="0.01" id="payAdvance" value="0" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded"></div>
+                        <div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-700 mb-1">Other Deduction (PF/ESI etc.) ₹</label><input type="number" step="0.01" id="payDeduct" value="0" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Payroll Month *</label><input type="month" id="payMonth" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Payout Status</label>
+                            <select id="payPaid" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option value="0">Pending</option><option value="1">Paid</option></select></div>
+                    </div>
+                    <div class="flex justify-end space-x-2 pt-2">
+                        <button type="button" onclick="resetPayrollForm()" class="px-3 py-2 text-xs bg-slate-100 text-slate-600 rounded-lg font-semibold">Reset</button>
+                        <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold">Save Payroll</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                        <th class="py-3 px-4">Guard Name & Post</th><th class="py-3 px-3">Month</th><th class="py-3 px-3 text-center">Attendance</th><th class="py-3 px-3 text-right">Gross</th><th class="py-3 px-3 text-right">Deductions</th><th class="py-3 px-3 text-right">Net Payable</th><th class="py-3 px-4 text-right">Actions</th>
+                    </tr></thead>
+                    <tbody id="payrollTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+                    <tfoot id="payrollFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section id="tab-expenses" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Office Expenses & Bank Statement Reconciliation</h2>
+                    <p class="text-xs text-slate-500">Overheads record karein aur bank statement se tick karke reconcile karein — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-500">Month:</span>
+                <input type="month" id="expFilterMonth" onchange="renderExpensesTable()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg">
+                <button onclick="document.getElementById('expFilterMonth').value=''; renderExpensesTable();" class="px-2 py-2 text-xs bg-slate-100 rounded-lg">All</button>
+            </div>
+        </div>
+        <div id="expSummary" class="grid grid-cols-3 gap-4"></div>
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm h-fit space-y-3">
+                <h3 class="font-bold text-slate-800 text-sm pb-2 border-b border-slate-100"><i class="fa-solid fa-plus-circle text-rose-600 mr-1.5"></i> Record Office Expense</h3>
+                <form id="expenseForm" onsubmit="saveExpense(event)" class="space-y-3">
+                    <input type="hidden" id="expId">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Expense Title / Vendor *</label><input type="text" id="expTitle" required placeholder="Office Rent / Petrol / Uniform" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                            <select id="expCategory" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option>Office Rent</option><option>Uniform & Equipment</option><option>Fuel & Transport</option><option>Electricity & Utilities</option><option>Stationery & Printing</option><option>Legal & Licensing</option><option>Miscellaneous</option></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label><input type="number" step="0.01" id="expAmount" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-bold"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+                            <select id="expMode" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option>Bank Transfer</option><option>UPI</option><option>Cash</option></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label><input type="date" id="expDate" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Reconciliation Status</label>
+                        <select id="expRecon" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg font-semibold"><option value="Pending Bank Clearance">Pending Bank Clearance</option><option value="Reconciled with Bank Statement">Reconciled with Bank Statement</option></select></div>
+                    <div class="flex justify-end space-x-2 pt-2">
+                        <button type="button" onclick="resetExpenseForm()" class="px-3 py-2 text-xs bg-slate-100 text-slate-600 rounded-lg font-semibold">Reset</button>
+                        <button type="submit" class="px-4 py-2 text-xs bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold">Save Expense</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                        <th class="py-3 px-4">Expense & Category</th><th class="py-3 px-3">Date & Mode</th><th class="py-3 px-3">Reconciliation (click to toggle)</th><th class="py-3 px-3 text-right">Amount</th><th class="py-3 px-4 text-right">Actions</th>
+                    </tr></thead>
+                    <tbody id="expensesTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="tab-services" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-lg"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Services & SAC Master (Security Guard Posts)</h2>
+                    <p class="text-xs text-slate-500">Guard duty rates, SAC codes aur description — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm h-fit">
+                <h3 class="font-bold text-slate-800 text-sm mb-3 pb-2 border-b border-slate-100"><i class="fa-solid fa-plus-circle text-cyan-600 mr-1.5"></i> Add / Edit Service Post</h3>
+                <form id="serviceForm" onsubmit="saveService(event)" class="space-y-3">
+                    <input type="hidden" id="srvId">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Service / Guard Post Name *</label><input type="text" id="srvName" required placeholder="Armed Security Guard (12 Hrs)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">SAC Code *</label><input type="text" id="srvSac" value="998525" required class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Billing Unit *</label>
+                            <select id="srvUnit" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option>Per Month</option><option>Per Shift</option><option>Per Guard</option></select></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Rate (₹) *</label><input type="number" step="0.01" id="srvRate" required placeholder="15000" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-bold"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">GST % *</label>
+                            <select id="srvGst" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option value="18" selected>18% (Standard)</option><option value="0">0% (Nil)</option><option value="5">5%</option><option value="12">12%</option></select></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Description (Prints on Bill)</label><textarea id="srvDesc" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea></div>
+                    <div class="flex justify-end space-x-2 pt-2">
+                        <button type="button" onclick="resetServiceForm()" class="px-3 py-2 text-xs bg-slate-100 text-slate-600 rounded-lg font-semibold">Reset</button>
+                        <button type="submit" class="px-4 py-2 text-xs bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-semibold">Save Service</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                        <th class="py-3 px-4">Service & Description</th><th class="py-3 px-3">SAC</th><th class="py-3 px-3">Unit</th><th class="py-3 px-3 text-right">Rate</th><th class="py-3 px-3 text-center">GST %</th><th class="py-3 px-4 text-right">Actions</th>
+                    </tr></thead>
+                    <tbody id="servicesTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- PARTIES -->
+    <section id="tab-parties" class="tab-content space-y-5">
+        <div class="flex items-center justify-between bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-building-user"></i></div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Client Party Khata & Dues Ledger</h2>
+                    <p class="text-xs text-slate-500">Societies, corporate clients, GSTIN, dues aur payment entry — <b class="activeCompLabel text-slate-700"></b></p>
+                </div>
+            </div>
+            <input type="text" id="searchParties" oninput="renderPartiesTable()" placeholder="Search client / phone..." class="px-3 py-2 text-xs border border-slate-300 rounded-lg w-64">
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm h-fit">
+                <h3 class="font-bold text-slate-800 text-sm mb-3 pb-2 border-b border-slate-100"><i class="fa-solid fa-user-plus text-purple-600 mr-1.5"></i> Add / Edit Client Party</h3>
+                <form id="partyForm" onsubmit="saveParty(event)" class="space-y-3">
+                    <input type="hidden" id="partyId">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Client / Society Name *</label><input type="text" id="partyName" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Type *</label>
+                            <select id="partyType" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg"><option value="Customer / Client">Customer / Client</option><option value="Supplier / Vendor">Supplier / Vendor</option></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Mobile *</label><input type="text" id="partyPhone" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Client GSTIN (Optional)</label><input type="text" id="partyGst" class="w-full px-3 py-2 text-xs uppercase font-mono border border-slate-300 rounded-lg"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Site Address *</label><textarea id="partyAddress" rows="2" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea></div>
+                    <div class="grid grid-cols-2 gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Opening Balance (₹)</label><input type="number" step="0.01" id="partyBalance" value="0" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded"></div>
+                        <div><label class="block text-[10px] font-semibold text-slate-700 mb-1">Nature</label>
+                            <select id="partyBalType" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded font-semibold"><option value="receivable">Lena Hai</option><option value="payable">Dena Hai</option></select></div>
+                    </div>
+                    <div class="flex justify-end space-x-2 pt-2">
+                        <button type="button" onclick="resetPartyForm()" class="px-3 py-2 text-xs bg-slate-100 text-slate-600 rounded-lg font-semibold">Reset</button>
+                        <button type="submit" class="px-4 py-2 text-xs bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold">Save Client</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                        <th class="py-3 px-4">Client Name & Address</th><th class="py-3 px-3">Contact & GSTIN</th><th class="py-3 px-3">Type</th><th class="py-3 px-3 text-right">Balance</th><th class="py-3 px-4 text-right">Actions</th>
+                    </tr></thead>
+                    <tbody id="partiesTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPANY SETUP -->
+    <section id="tab-company-setup" class="tab-content space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">Multi-Firm Setup, Official Logo & Legal Terms</h2>
+                <p class="text-xs text-slate-500">Multiple firms manage karein, logo upload karein, terms set karein.</p>
+            </div>
+            <button onclick="resetCompanyForm()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-semibold">+ Register New Firm</button>
+        </div>
+        <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-7 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                    <h3 id="formTitle" class="font-bold text-slate-800 text-base"><i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> Register New Firm</h3>
+                    <span id="editBadge" class="hidden text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-semibold">Editing Mode</span>
+                </div>
+                <form id="companyForm" onsubmit="saveCompanyProfile(event)" class="space-y-4">
+                    <input type="hidden" id="compId">
+                    <div class="flex items-center space-x-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div id="logoPreviewContainer" class="w-16 h-16 rounded-lg bg-white border border-slate-300 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-image text-slate-300 text-2xl"></i></div>
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-slate-800 mb-1">Official Firm Logo (Prints on Invoice)</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="file" id="compLogoInput" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white cursor-pointer">
+                                <button type="button" onclick="clearLogoPreview()" class="text-xs text-rose-600 hover:underline font-medium">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Firm / Agency Name *</label><input type="text" id="compName" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tagline / License</label><input type="text" id="compTagline" placeholder="PSARA Licensed Agency" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">GSTIN Number</label><input type="text" id="compGst" class="w-full px-3 py-2 text-sm uppercase font-mono border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">PSARA License No.</label><input type="text" id="compUdyam" class="w-full px-3 py-2 text-sm uppercase font-mono border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Invoice Prefix</label><input type="text" id="compPrefix" value="VIP/" class="w-full px-3 py-2 text-sm uppercase font-mono border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label><input type="text" id="compPhone" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Email</label><input type="email" id="compEmail" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Registered Office Address *</label><textarea id="compAddress" rows="2" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Bank Name & A/C</label><input type="text" id="compBank" placeholder="ICICI Bank A/C: 123456" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                        <div><label class="block text-xs font-semibold text-slate-700 mb-1">UPI ID (QR iske liye banega)</label><input type="text" id="compUpi" placeholder="9828046302@upi" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></div>
+                    </div>
+                    <div class="bg-amber-50/60 p-3.5 rounded-xl border border-amber-200">
+                        <label class="block text-xs font-bold text-slate-800 mb-1">Compliant Security Terms & Conditions *</label>
+                        <textarea id="compTerms" rows="4" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg leading-relaxed"></textarea>
+                    </div>
+                    <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
+                        <button type="button" onclick="resetCompanyForm()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100">Clear</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow"><span id="saveBtnText">Save & Register Firm</span></button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-span-5">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-base mb-1">Registered Firms Directory</h3>
+                    <p class="text-xs text-slate-500 mb-4">'Set Active' ya edit dabayein.</p>
+                    <div id="companyListContainer" class="space-y-3 max-h-[650px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    </main>
+</div>
+
+<!-- LEDGER MODAL -->
+<div id="ledgerModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center no-print">
+    <div class="bg-white rounded-xl shadow-2xl w-[820px] max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200">
+            <div><h3 id="ledgerTitle" class="font-bold text-slate-800 text-base"></h3><p id="ledgerSub" class="text-xs text-slate-500"></p></div>
+            <button onclick="closeLedger()" class="text-slate-500 hover:text-slate-800 text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-4">
+            <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold">Current Balance</div><div id="ledgerBal" class="text-lg font-bold"></div></div>
+                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold">Total Billed (net of TDS)</div><div id="ledgerBilled" class="text-lg font-bold text-blue-700"></div></div>
+                <div class="bg-slate-50 rounded-lg p-3 border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold">Total Payments</div><div id="ledgerPaid" class="text-lg font-bold text-emerald-700"></div></div>
+            </div>
+            <div class="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                <div class="text-xs font-bold text-slate-800 mb-2">Payment Entry</div>
+                <div class="grid grid-cols-12 gap-2 items-end">
+                    <div class="col-span-3"><label class="text-[11px] font-semibold text-slate-600">Type</label>
+                        <select id="payType" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white"><option value="in">Payment Received (Mila)</option><option value="out">Payment Made (Diya)</option></select></div>
+                    <div class="col-span-2"><label class="text-[11px] font-semibold text-slate-600">Amount ₹</label><input type="number" step="0.01" id="rcptAmount" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded"></div>
+                    <div class="col-span-2"><label class="text-[11px] font-semibold text-slate-600">Date</label><input type="date" id="rcptDate" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded"></div>
+                    <div class="col-span-2"><label class="text-[11px] font-semibold text-slate-600">Mode</label>
+                        <select id="rcptMode" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded bg-white"><option>Bank</option><option>UPI</option><option>Cash</option><option>Cheque</option></select></div>
+                    <div class="col-span-2"><label class="text-[11px] font-semibold text-slate-600">Note</label><input type="text" id="rcptNote" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded"></div>
+                    <div class="col-span-1"><button onclick="addReceipt()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-1.5 rounded text-xs font-semibold">Add</button></div>
+                </div>
+            </div>
+            <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase"><th class="py-2 px-3">Date</th><th class="py-2 px-3">Entry</th><th class="py-2 px-3 text-right">Billed</th><th class="py-2 px-3 text-right">Paid</th><th class="py-2 px-3 w-10"></th></tr></thead>
+                <tbody id="ledgerBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const K = { comp:'security_erp_companies_v4', active:'security_erp_active_id_v4', srv:'security_erp_services_v4', party:'security_erp_parties_v4',
+            pay:'security_erp_payroll_v4', exp:'security_erp_expenses_v4', inv:'security_erp_invoices_v4', rcpt:'security_erp_payments_v4' };
+const DEFAULT_TERMS = "1. Bills are payable within 7 days from the date of presentation. Failing which interest @ 18% p.a. will be levied.\n2. Guard deployment is subject to timely monthly attendance verification and statutory minimum wage compliance.\n3. Any dispute arising out of this contract is subject to local court jurisdiction only.";
+
+let companies = [], activeCompanyId = null, currentLogoDataUrl = '';
+let services = [], parties = [], payroll = [], expenses = [], invoices = [], receipts = [];
+let currentInvoiceTaxMode = 'gst', currentSupply = 'intra', invoiceLineItems = [], editingInvoiceId = null, ledgerPartyId = null;
+let dashMonth = '';
+
+// ---------- helpers ----------
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function money(n) { return '₹ ' + (Number(n) || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function curMonth() { return todayStr().slice(0, 7); }
+function fmtDate(iso) { if (!iso || iso.length < 10) return iso || ''; return iso.slice(8,10) + '-' + iso.slice(5,7) + '-' + iso.slice(0,4); }
+function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function daysInMonth(key) { const [y, m] = key.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+function monthLabel(key, short) { if (!key) return ''; const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleString('en-IN', short ? {month:'short', year:'2-digit'} : {month:'long', year:'numeric'}); }
+function monthKeyFrom(text) {
+    if (/^\d{4}-\d{2}$/.test(text || '')) return text;
+    const d = new Date('1 ' + (text || ''));
+    return isNaN(d) ? curMonth() : d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function shortNum(n) { if (n >= 10000000) return (n/10000000).toFixed(1) + 'Cr'; if (n >= 100000) return (n/100000).toFixed(1) + 'L'; if (n >= 1000) return (n/1000).toFixed(1) + 'k'; return String(Math.round(n)); }
+function getComp() { return companies.find(c => c.id === activeCompanyId) || companies[0]; }
+function lsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('Storage failed', e); } }
+
+const ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function below100(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n/10)] + (n % 10 ? ' ' + ONES[n % 10] : ''); }
+function below1000(n) { return (n >= 100 ? ONES[Math.floor(n/100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? below100(n % 100) : ''); }
+function intToWords(n) {
+    if (n === 0) return 'Zero';
+    const p = [];
+    const cr = Math.floor(n / 10000000); n %= 10000000;
+    const la = Math.floor(n / 100000); n %= 100000;
+    const th = Math.floor(n / 1000); n %= 1000;
+    if (cr) p.push(below1000(cr) + ' Crore');
+    if (la) p.push(below100(la) + ' Lakh');
+    if (th) p.push(below100(th) + ' Thousand');
+    if (n) p.push(below1000(n));
+    return p.filter(Boolean).join(' ');
+}
+function amountInWords(amt) {
+    amt = Math.round((Number(amt) || 0) * 100) / 100;
+    const r = Math.floor(amt), ps = Math.round((amt - r) * 100);
+    return 'Rupees ' + intToWords(r) + (ps ? ' and ' + below100(ps) + ' Paise' : '') + ' Only';
+}
+function netOfParty(p) { return p.balType === 'receivable' ? p.balance : -p.balance; }
+function setNet(p, net) { net = Math.round(net * 100) / 100; p.balType = net >= 0 ? 'receivable' : 'payable'; p.balance = Math.abs(net); }
+
+// payroll maths
+function grossOf(p) { return (p.monthly || 0) / (p.monthDays || 30) * (p.days || 0); }
+function deductOf(p) { return (p.advance || 0) + (p.deduction || 0); }
+function netPay(p) { return grossOf(p) - deductOf(p); }
+// invoice maths
+function itemAmount(it) {
+    const g = it.guards > 0 ? it.guards : 1;
+    return it.unit === 'Per Shift' ? g * (it.rate || 0) * (it.presentDays || 0) : g * (it.rate || 0) / (it.monthDays || 30) * (it.presentDays || 0);
+}
+function computeTotals(items, mode, tdsPct) {
+    let subtotal = 0, taxMap = {}, totalTax = 0;
+    items.forEach(it => {
+        const a = itemAmount(it); subtotal += a;
+        if (mode === 'gst' && it.gst > 0) { const t = a * it.gst / 100; taxMap[it.gst] = (taxMap[it.gst] || 0) + t; totalTax += t; }
+    });
+    const grand = subtotal + totalTax;
+    const tds = subtotal * (tdsPct || 0) / 100;
+    return { subtotal, taxMap, totalTax, grand, tds, net: grand - tds };
+}
+function invNet(i) { return i.net != null ? i.net : i.total; }
+function invBase(i) { return i.subtotal != null ? i.subtotal : i.total; }
+function invMonth(i) { return i.period || (i.date || '').slice(0, 7); }
+
+// ---------- init / storage ----------
+window.onload = function() {
+    updateClock(); setInterval(updateClock, 1000);
+    dashMonth = curMonth();
+    loadAll();
+    resetPayrollForm(); resetExpenseForm();
+    document.getElementById('rcptDate').value = todayStr();
+    newInvoice();
+};
+function updateClock() { document.getElementById('clockDisplay').innerText = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+
+function loadAll() {
+    companies = lsGet(K.comp, null);
+    if (companies && companies.length) {
+        companies.forEach(c => { if (!c.terms) c.terms = DEFAULT_TERMS; if (c.logo === undefined) c.logo = ''; });
+    } else {
+        const t = Date.now();
+        companies = [
+            { id: 'COMP_' + t, name: 'New VIP Security Services Pvt Ltd', tagline: 'PSARA Licensed Security & Manpower', gstin: '', udyam: 'PSARA/RJ/2026/001', prefix: 'VIP/', phone: '9828046302', email: 'info@vipsecurity.com', address: 'S-6 Subh Laxmi Tower, Vidhyadhar Nagar, Jaipur - 302039', bank: 'ICICI Bank A/C: 001234567890', upi: '9828046302@upi', logo: '', terms: DEFAULT_TERMS },
+            { id: 'COMP_' + (t + 1), name: 'VIP Services', tagline: 'Housekeeping & Guarding Solutions', gstin: '', udyam: 'REG/2026/99', prefix: 'VIPS/', phone: '9828046302', email: 'vipservices@gmail.com', address: 'A-16 Sindhu Nagar, Jaipur', bank: 'SBI A/C: 1122334455', upi: 'vips@upi', logo: '', terms: DEFAULT_TERMS }
+        ];
+    }
+    let saved = null; try { saved = localStorage.getItem(K.active); } catch (e) {}
+    activeCompanyId = (saved && companies.some(c => c.id === saved)) ? saved : companies[0].id;
+    services = lsGet(K.srv, []); parties = lsGet(K.party, []); payroll = lsGet(K.pay, []);
+    expenses = lsGet(K.exp, []); invoices = lsGet(K.inv, []); receipts = lsGet(K.rcpt, []);
+    if (!services.length) services.push({ id: 'SRV_1', compId: companies[0].id, name: 'Trained Security Guard (12 Hrs Shift)', sac: '998525', unit: 'Per Month', rate: 15000, gst: 18, desc: 'Uniformed & verified guard with patrolling' });
+    payroll.forEach(p => { p.monthKey = monthKeyFrom(p.monthKey || p.month); p.monthDays = p.monthDays || 30; p.deduction = p.deduction || 0; p.advance = p.advance || 0; });
+    saveAll();
+    renderAll();
+}
+function saveAll() {
+    lsSet(K.comp, companies);
+    try { if (activeCompanyId) localStorage.setItem(K.active, activeCompanyId); } catch (e) {}
+    lsSet(K.srv, services); lsSet(K.party, parties); lsSet(K.pay, payroll); lsSet(K.exp, expenses); lsSet(K.inv, invoices); lsSet(K.rcpt, receipts);
+}
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    const s = document.getElementById('tab-' + tabId); if (s) s.classList.add('active');
+    const n = document.getElementById('nav-' + tabId); if (n) n.classList.add('active');
+    if (tabId === 'billing') populateBillingDropdowns();
+    if (tabId === 'history') renderHistoryTable();
+}
+
+// ---------- backup ----------
+function exportBackup() {
+    const data = { app: 'security_erp', version: 5, exportedAt: new Date().toISOString(), companies, activeCompanyId, services, parties, payroll, expenses, invoices, receipts };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+    a.download = 'security_erp_backup_' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+}
+function importBackup(ev) {
+    const f = ev.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = function(e) {
+        try {
+            const d = JSON.parse(e.target.result);
+            if (d.app !== 'security_erp' || !Array.isArray(d.companies) || !d.companies.length) throw new Error('bad');
+            if (!confirm('Current data replace ho jayega. Restore karein?')) return;
+            companies = d.companies; services = d.services || []; parties = d.parties || []; payroll = d.payroll || [];
+            expenses = d.expenses || []; invoices = d.invoices || []; receipts = d.receipts || [];
+            payroll.forEach(p => { p.monthKey = monthKeyFrom(p.monthKey || p.month); p.monthDays = p.monthDays || 30; });
+            activeCompanyId = companies.some(c => c.id === d.activeCompanyId) ? d.activeCompanyId : companies[0].id;
+            saveAll(); renderAll(); newInvoice(); alert('Backup restore ho gaya.');
+        } catch (err) { alert('Ye valid Security ERP backup file nahi hai.'); }
+        ev.target.value = '';
+    };
+    r.readAsText(f);
+}
+
+// ---------- logo ----------
+function handleLogoUpload(event) {
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas'); const maxDim = 220;
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; } else if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            currentLogoDataUrl = canvas.toDataURL('image/png'); renderLogoPreviewBox(currentLogoDataUrl);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+function renderLogoPreviewBox(u) { document.getElementById('logoPreviewContainer').innerHTML = u ? `<img src="${u}" class="w-full h-full object-contain p-1">` : `<i class="fa-solid fa-image text-slate-300 text-2xl"></i>`; }
+function clearLogoPreview() { currentLogoDataUrl = ''; document.getElementById('compLogoInput').value = ''; renderLogoPreviewBox(''); }
+
+// ---------- company ----------
+function saveCompanyProfile(e) {
+    e.preventDefault();
+    const idField = document.getElementById('compId').value;
+    const o = {
+        id: idField || 'COMP_' + Date.now(),
+        name: document.getElementById('compName').value.trim(), tagline: document.getElementById('compTagline').value.trim(),
+        gstin: document.getElementById('compGst').value.trim().toUpperCase(), udyam: document.getElementById('compUdyam').value.trim().toUpperCase(),
+        prefix: document.getElementById('compPrefix').value.trim().toUpperCase(), phone: document.getElementById('compPhone').value.trim(),
+        email: document.getElementById('compEmail').value.trim(), address: document.getElementById('compAddress').value.trim(),
+        bank: document.getElementById('compBank').value.trim(), upi: document.getElementById('compUpi').value.trim(),
+        terms: document.getElementById('compTerms').value.trim() || DEFAULT_TERMS, logo: currentLogoDataUrl
+    };
+    if (idField) { const i = companies.findIndex(c => c.id === idField); if (i > -1) companies[i] = o; }
+    else { companies.push(o); activeCompanyId = o.id; }
+    saveAll(); resetCompanyForm(); renderAll(); newInvoice();
+    alert('Firm profile saved successfully!');
+}
+function editCompany(id) {
+    const c = companies.find(x => x.id === id); if (!c) return;
+    document.getElementById('compId').value = c.id; document.getElementById('compName').value = c.name;
+    document.getElementById('compTagline').value = c.tagline || ''; document.getElementById('compGst').value = c.gstin || '';
+    document.getElementById('compUdyam').value = c.udyam || ''; document.getElementById('compPrefix').value = c.prefix || 'VIP/';
+    document.getElementById('compPhone').value = c.phone || ''; document.getElementById('compEmail').value = c.email || '';
+    document.getElementById('compAddress').value = c.address || ''; document.getElementById('compBank').value = c.bank || '';
+    document.getElementById('compUpi').value = c.upi || ''; document.getElementById('compTerms').value = c.terms || DEFAULT_TERMS;
+    currentLogoDataUrl = c.logo || ''; renderLogoPreviewBox(currentLogoDataUrl);
+    document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600 mr-2"></i> Edit: ${esc(c.name)}`;
+    document.getElementById('editBadge').classList.remove('hidden');
+    document.getElementById('saveBtnText').innerText = 'Update Firm Details';
+}
+function deleteCompany(id) {
+    const c = companies.find(x => x.id === id); if (!c) return;
+    if (companies.length === 1) return alert('Kam se kam ek firm rakhni zaruri hai.');
+    if (!confirm(`Delete firm "${c.name}"? Iske saare services, clients, payroll, expenses, invoices aur payments bhi delete honge.`)) return;
+    companies = companies.filter(x => x.id !== id);
+    [ 'services', 'parties', 'payroll', 'expenses', 'invoices', 'receipts' ].forEach(k => { window[k] = window[k].filter(x => x.compId !== id); });
+    if (activeCompanyId === id) activeCompanyId = companies[0].id;
+    saveAll(); renderAll(); newInvoice();
+}
+function resetCompanyForm() {
+    document.getElementById('companyForm').reset(); document.getElementById('compId').value = '';
+    document.getElementById('compTerms').value = DEFAULT_TERMS; clearLogoPreview();
+    document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> Register New Firm`;
+    document.getElementById('editBadge').classList.add('hidden'); document.getElementById('saveBtnText').innerText = 'Save & Register Firm';
+}
+function editCurrentActiveCompany() { switchTab('company-setup'); editCompany(activeCompanyId); }
+function changeActiveCompany(id) { activeCompanyId = id; saveAll(); renderAll(); newInvoice(); }
+
+// ---------- services ----------
+function saveService(e) {
+    e.preventDefault();
+    const idField = document.getElementById('srvId').value;
+    const o = { id: idField || 'SRV_' + Date.now(), compId: activeCompanyId, name: document.getElementById('srvName').value.trim(), sac: document.getElementById('srvSac').value.trim(),
+        unit: document.getElementById('srvUnit').value, rate: parseFloat(document.getElementById('srvRate').value) || 0, gst: parseFloat(document.getElementById('srvGst').value) || 0, desc: document.getElementById('srvDesc').value.trim() };
+    if (idField) { const i = services.findIndex(s => s.id === idField); if (i > -1) services[i] = o; } else services.push(o);
+    saveAll(); resetServiceForm(); renderAll();
+}
+function editService(id) {
+    const s = services.find(x => x.id === id); if (!s) return;
+    document.getElementById('srvId').value = s.id; document.getElementById('srvName').value = s.name; document.getElementById('srvSac').value = s.sac || '998525';
+    document.getElementById('srvUnit').value = s.unit || 'Per Month'; document.getElementById('srvRate').value = s.rate; document.getElementById('srvGst').value = s.gst; document.getElementById('srvDesc').value = s.desc || '';
+}
+function deleteService(id) { if (!confirm('Service delete karein?')) return; services = services.filter(x => x.id !== id); saveAll(); renderAll(); }
+function resetServiceForm() { document.getElementById('serviceForm').reset(); document.getElementById('srvId').value = ''; }
+function renderServicesTable() {
+    const tb = document.getElementById('servicesTableBody');
+    const list = services.filter(s => s.compId === activeCompanyId);
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Is firm ke liye koi service post nahi hai.</td></tr>`; return; }
+    tb.innerHTML = list.map(s => `<tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-4"><div class="font-bold text-slate-800">${esc(s.name)}</div>${s.desc ? `<div class="text-[11px] text-slate-500">${esc(s.desc)}</div>` : ''}</td>
+        <td class="py-2.5 px-3 font-mono text-slate-600">${esc(s.sac || '998525')}</td>
+        <td class="py-2.5 px-3"><span class="bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded text-[11px] font-semibold">${esc(s.unit)}</span></td>
+        <td class="py-2.5 px-3 text-right font-bold">${money(s.rate)}</td>
+        <td class="py-2.5 px-3 text-center"><span class="bg-slate-100 px-2 py-0.5 rounded font-semibold">${s.gst}%</span></td>
+        <td class="py-2.5 px-4 text-right space-x-1">
+            <button onclick="editService('${s.id}')" class="p-1 text-slate-600 hover:text-blue-600"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteService('${s.id}')" class="p-1 text-slate-600 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+}
+
+// ---------- parties ----------
+function saveParty(e) {
+    e.preventDefault();
+    const idField = document.getElementById('partyId').value;
+    const o = { id: idField || 'PARTY_' + Date.now(), compId: activeCompanyId, name: document.getElementById('partyName').value.trim(), type: document.getElementById('partyType').value,
+        phone: document.getElementById('partyPhone').value.trim(), gstin: document.getElementById('partyGst').value.trim().toUpperCase(), address: document.getElementById('partyAddress').value.trim(),
+        balance: Math.abs(parseFloat(document.getElementById('partyBalance').value) || 0), balType: document.getElementById('partyBalType').value };
+    if (idField) { const i = parties.findIndex(p => p.id === idField); if (i > -1) parties[i] = o; } else parties.push(o);
+    saveAll(); resetPartyForm(); renderAll();
+}
+function editParty(id) {
+    const p = parties.find(x => x.id === id); if (!p) return;
+    document.getElementById('partyId').value = p.id; document.getElementById('partyName').value = p.name; document.getElementById('partyType').value = p.type;
+    document.getElementById('partyPhone').value = p.phone; document.getElementById('partyGst').value = p.gstin || ''; document.getElementById('partyAddress').value = p.address || '';
+    document.getElementById('partyBalance').value = p.balance || 0; document.getElementById('partyBalType').value = p.balType || 'receivable';
+}
+function deleteParty(id) {
+    const has = invoices.some(i => i.partyId === id);
+    if (!confirm(has ? 'Is client ke invoices maujood hain. Phir bhi delete karein?' : 'Client delete karein?')) return;
+    parties = parties.filter(x => x.id !== id); receipts = receipts.filter(x => x.partyId !== id);
+    saveAll(); renderAll();
+}
+function resetPartyForm() { document.getElementById('partyForm').reset(); document.getElementById('partyId').value = ''; }
+function renderPartiesTable() {
+    const tb = document.getElementById('partiesTableBody');
+    const q = (document.getElementById('searchParties').value || '').toLowerCase();
+    const list = parties.filter(p => p.compId === activeCompanyId && (p.name.toLowerCase().includes(q) || (p.phone || '').toLowerCase().includes(q)));
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Koi client nahi mila.</td></tr>`; return; }
+    tb.innerHTML = list.map(p => `<tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-4"><div class="font-bold text-slate-800">${esc(p.name)}</div><div class="text-[11px] text-slate-500">${esc(p.address)}</div></td>
+        <td class="py-2.5 px-3"><div>${esc(p.phone)}</div>${p.gstin ? `<div class="font-mono text-[11px] text-blue-600">${esc(p.gstin)}</div>` : ''}</td>
+        <td class="py-2.5 px-3"><span class="bg-purple-50 text-purple-800 px-2 py-0.5 rounded text-[11px] font-semibold">${esc(p.type)}</span></td>
+        <td class="py-2.5 px-3 text-right font-bold ${p.balType === 'receivable' ? 'text-emerald-600' : 'text-rose-600'}">${money(p.balance)}<div class="text-[10px]">${p.balance ? (p.balType === 'receivable' ? 'Lena Hai' : 'Dena Hai') : ''}</div></td>
+        <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+            <button onclick="openLedger('${p.id}')" class="px-2 py-1 text-[11px] bg-purple-100 text-purple-700 rounded font-semibold hover:bg-purple-200">Ledger</button>
+            <button onclick="editParty('${p.id}')" class="p-1 text-slate-600 hover:text-blue-600"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteParty('${p.id}')" class="p-1 text-slate-600 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+}
+
+// ---------- ledger ----------
+function openLedger(id) { ledgerPartyId = id; document.getElementById('rcptDate').value = todayStr(); document.getElementById('rcptAmount').value = ''; document.getElementById('rcptNote').value = ''; renderLedger(); document.getElementById('ledgerModal').classList.remove('hidden'); }
+function closeLedger() { document.getElementById('ledgerModal').classList.add('hidden'); ledgerPartyId = null; }
+function addReceipt() {
+    const p = parties.find(x => x.id === ledgerPartyId); if (!p) return;
+    const amt = parseFloat(document.getElementById('rcptAmount').value);
+    if (!amt || amt <= 0) return alert('Sahi amount daalein.');
+    const type = document.getElementById('payType').value;
+    receipts.push({ id: 'RC_' + Date.now(), compId: activeCompanyId, partyId: p.id, type, amount: amt, date: document.getElementById('rcptDate').value || todayStr(), mode: document.getElementById('rcptMode').value, note: document.getElementById('rcptNote').value.trim() });
+    setNet(p, netOfParty(p) + (type === 'in' ? -amt : amt));
+    saveAll(); renderAll(); renderLedger();
+    document.getElementById('rcptAmount').value = ''; document.getElementById('rcptNote').value = '';
+}
+function deleteReceipt(id) {
+    const r = receipts.find(x => x.id === id); if (!r || !confirm('Payment entry delete karein? Balance wapas adjust hoga.')) return;
+    const p = parties.find(x => x.id === r.partyId);
+    if (p) setNet(p, netOfParty(p) + (r.type === 'in' ? r.amount : -r.amount));
+    receipts = receipts.filter(x => x.id !== id); saveAll(); renderAll(); renderLedger();
+}
+function renderLedger() {
+    const p = parties.find(x => x.id === ledgerPartyId); if (!p) return;
+    document.getElementById('ledgerTitle').innerText = p.name;
+    document.getElementById('ledgerSub').innerText = p.phone + ' • ' + p.type + (p.gstin ? ' • ' + p.gstin : '');
+    const b = document.getElementById('ledgerBal');
+    b.innerText = money(p.balance) + (p.balance ? (p.balType === 'receivable' ? ' (Lena)' : ' (Dena)') : '');
+    b.className = 'text-lg font-bold ' + (p.balType === 'receivable' ? 'text-emerald-600' : 'text-rose-600');
+    const invs = invoices.filter(i => i.partyId === p.id), pays = receipts.filter(x => x.partyId === p.id);
+    document.getElementById('ledgerBilled').innerText = money(invs.filter(i => i.payMode === 'Credit / Udhaar').reduce((s, i) => s + invNet(i), 0));
+    document.getElementById('ledgerPaid').innerText = money(pays.reduce((s, x) => s + x.amount, 0));
+    const rows = [
+        ...invs.map(i => ({ date: i.date || '', t: `Invoice ${esc(i.invNo)} <span class="text-slate-400">(${esc(i.payMode || '')})</span>`, billed: i.payMode === 'Credit / Udhaar' ? invNet(i) : 0, paid: 0, del: '' })),
+        ...pays.map(x => ({ date: x.date, t: `${x.type === 'in' ? 'Payment received' : 'Payment made'} - ${esc(x.mode)}${x.note ? ' (' + esc(x.note) + ')' : ''}`, billed: 0, paid: x.amount, del: x.id }))
+    ].sort((a, c) => (a.date || '').localeCompare(c.date || ''));
+    document.getElementById('ledgerBody').innerHTML = rows.length ? rows.map(r => `<tr>
+        <td class="py-2 px-3 font-mono">${esc(fmtDate(r.date))}</td><td class="py-2 px-3">${r.t}</td>
+        <td class="py-2 px-3 text-right">${r.billed ? money(r.billed) : ''}</td><td class="py-2 px-3 text-right text-emerald-700">${r.paid ? money(r.paid) : ''}</td>
+        <td class="py-2 px-3 text-right">${r.del ? `<button onclick="deleteReceipt('${r.del}')" class="text-rose-500"><i class="fa-solid fa-trash"></i></button>` : ''}</td></tr>`).join('')
+        : `<tr><td colspan="5" class="py-5 text-center text-slate-400">Abhi koi entry nahi.</td></tr>`;
+}
+
+// ---------- payroll ----------
+function savePayroll(e) {
+    e.preventDefault();
+    const idField = document.getElementById('payId').value;
+    const mk = document.getElementById('payMonth').value || curMonth();
+    const o = { id: idField || 'PAY_' + Date.now(), compId: activeCompanyId,
+        name: document.getElementById('payGuardName').value.trim(), post: document.getElementById('payPost').value.trim(), phone: document.getElementById('payPhone').value.trim(),
+        monthly: parseFloat(document.getElementById('payMonthly').value) || 0, days: parseFloat(document.getElementById('payDays').value) || 0,
+        monthDays: parseFloat(document.getElementById('payMonthDays').value) || 30, advance: parseFloat(document.getElementById('payAdvance').value) || 0,
+        deduction: parseFloat(document.getElementById('payDeduct').value) || 0, monthKey: mk, month: monthLabel(mk), paid: document.getElementById('payPaid').value === '1' };
+    if (idField) { const i = payroll.findIndex(p => p.id === idField); if (i > -1) payroll[i] = o; } else payroll.push(o);
+    saveAll(); resetPayrollForm(); renderAll();
+}
+function editPayroll(id) {
+    const p = payroll.find(x => x.id === id); if (!p) return;
+    document.getElementById('payId').value = p.id; document.getElementById('payGuardName').value = p.name; document.getElementById('payPost').value = p.post || '';
+    document.getElementById('payPhone').value = p.phone || ''; document.getElementById('payMonthly').value = p.monthly; document.getElementById('payDays').value = p.days;
+    document.getElementById('payMonthDays').value = p.monthDays || 30; document.getElementById('payAdvance').value = p.advance || 0; document.getElementById('payDeduct').value = p.deduction || 0;
+    document.getElementById('payMonth').value = p.monthKey; document.getElementById('payPaid').value = p.paid ? '1' : '0';
+}
+function togglePaid(id) { const p = payroll.find(x => x.id === id); if (p) { p.paid = !p.paid; saveAll(); renderPayrollTable(); } }
+function deletePayroll(id) { if (!confirm('Payroll entry delete karein?')) return; payroll = payroll.filter(x => x.id !== id); saveAll(); renderAll(); }
+function resetPayrollForm() {
+    document.getElementById('payrollForm').reset(); document.getElementById('payId').value = '';
+    document.getElementById('payDays').value = 30; document.getElementById('payMonthDays').value = 30; document.getElementById('payMonthly').value = 12000;
+    document.getElementById('payMonth').value = curMonth(); document.getElementById('payPaid').value = '0';
+}
+function renderPayrollTable() {
+    const tb = document.getElementById('payrollTableBody'), foot = document.getElementById('payrollFoot');
+    const fm = document.getElementById('payFilterMonth').value;
+    const list = payroll.filter(p => p.compId === activeCompanyId && (!fm || p.monthKey === fm));
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Koi payroll record nahi.</td></tr>`; foot.innerHTML = ''; return; }
+    tb.innerHTML = list.map(p => { const net = netPay(p); return `<tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-4"><div class="font-bold text-slate-800">${esc(p.name)}</div><div class="text-[11px] text-slate-500">Post: ${esc(p.post || 'General')} | Ph: ${esc(p.phone)}</div></td>
+        <td class="py-2.5 px-3 font-medium">${esc(monthLabel(p.monthKey))}</td>
+        <td class="py-2.5 px-3 text-center"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-bold">${p.days} / ${p.monthDays || 30}</span></td>
+        <td class="py-2.5 px-3 text-right font-mono">${money(grossOf(p))}</td>
+        <td class="py-2.5 px-3 text-right font-mono text-rose-600">${deductOf(p) ? '- ' + money(deductOf(p)) : '-'}</td>
+        <td class="py-2.5 px-3 text-right font-mono font-bold ${net < 0 ? 'text-rose-600' : 'text-indigo-700'}">${money(net)}${net < 0 ? '<div class="text-[10px]">Excess advance</div>' : ''}</td>
+        <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+            <button onclick="togglePaid('${p.id}')" class="px-2 py-1 text-[11px] rounded font-semibold ${p.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.paid ? 'Paid' : 'Pending'}</button>
+            <button onclick="editPayroll('${p.id}')" class="p-1 text-slate-600 hover:text-blue-600"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deletePayroll('${p.id}')" class="p-1 text-slate-600 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`; }).join('');
+    const g = list.reduce((s, p) => s + grossOf(p), 0), d = list.reduce((s, p) => s + deductOf(p), 0), n = list.reduce((s, p) => s + netPay(p), 0);
+    const pend = list.filter(p => !p.paid).reduce((s, p) => s + Math.max(netPay(p), 0), 0);
+    foot.innerHTML = `<tr class="bg-slate-50 font-bold text-slate-800 text-xs"><td class="py-3 px-4" colspan="3">Total (${list.length} entries) — Pending payout: ${money(pend)}</td><td class="py-3 px-3 text-right font-mono">${money(g)}</td><td class="py-3 px-3 text-right font-mono text-rose-600">${money(d)}</td><td class="py-3 px-3 text-right font-mono text-indigo-700">${money(n)}</td><td></td></tr>`;
+}
+
+// ---------- expenses ----------
+function saveExpense(e) {
+    e.preventDefault();
+    const idField = document.getElementById('expId').value;
+    const o = { id: idField || 'EXP_' + Date.now(), compId: activeCompanyId, title: document.getElementById('expTitle').value.trim(), category: document.getElementById('expCategory').value,
+        amount: parseFloat(document.getElementById('expAmount').value) || 0, mode: document.getElementById('expMode').value, date: document.getElementById('expDate').value || todayStr(), recon: document.getElementById('expRecon').value };
+    if (idField) { const i = expenses.findIndex(x => x.id === idField); if (i > -1) expenses[i] = o; } else expenses.push(o);
+    saveAll(); resetExpenseForm(); renderAll();
+}
+function editExpense(id) {
+    const x = expenses.find(i => i.id === id); if (!x) return;
+    document.getElementById('expId').value = x.id; document.getElementById('expTitle').value = x.title; document.getElementById('expCategory').value = x.category || 'Office Rent';
+    document.getElementById('expAmount').value = x.amount; document.getElementById('expMode').value = x.mode || 'Bank Transfer'; document.getElementById('expDate').value = x.date; document.getElementById('expRecon').value = x.recon || 'Pending Bank Clearance';
+}
+function toggleRecon(id) { const x = expenses.find(i => i.id === id); if (!x) return; x.recon = x.recon.includes('Reconciled') ? 'Pending Bank Clearance' : 'Reconciled with Bank Statement'; saveAll(); renderExpensesTable(); }
+function deleteExpense(id) { if (!confirm('Expense delete karein?')) return; expenses = expenses.filter(x => x.id !== id); saveAll(); renderAll(); }
+function resetExpenseForm() { document.getElementById('expenseForm').reset(); document.getElementById('expId').value = ''; document.getElementById('expDate').value = todayStr(); }
+function renderExpensesTable() {
+    const tb = document.getElementById('expensesTableBody');
+    const fm = document.getElementById('expFilterMonth').value;
+    const list = expenses.filter(x => x.compId === activeCompanyId && (!fm || (x.date || '').slice(0, 7) === fm)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const tot = list.reduce((s, x) => s + x.amount, 0), rec = list.filter(x => x.recon.includes('Reconciled')).reduce((s, x) => s + x.amount, 0);
+    document.getElementById('expSummary').innerHTML = [['Total Expenses', tot, 'text-rose-600'], ['Reconciled with Bank', rec, 'text-emerald-600'], ['Pending Clearance', tot - rec, 'text-amber-600']]
+        .map(c => `<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><div class="text-[11px] font-semibold text-slate-500 uppercase">${c[0]}</div><div class="text-lg font-bold ${c[2]}">${money(c[1])}</div></div>`).join('');
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Koi expense record nahi.</td></tr>`; return; }
+    tb.innerHTML = list.map(x => { const ok = x.recon.includes('Reconciled'); return `<tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-4"><div class="font-bold text-slate-800">${esc(x.title)}</div><div class="text-[11px] text-slate-500">${esc(x.category)}</div></td>
+        <td class="py-2.5 px-3"><div>${esc(fmtDate(x.date))}</div><div class="text-[11px] text-slate-500 font-medium">${esc(x.mode)}</div></td>
+        <td class="py-2.5 px-3"><button onclick="toggleRecon('${x.id}')" class="px-2 py-0.5 rounded text-[11px] font-bold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${ok ? '<i class="fa-solid fa-circle-check mr-1"></i>' : '<i class="fa-regular fa-clock mr-1"></i>'}${esc(x.recon)}</button></td>
+        <td class="py-2.5 px-3 text-right font-mono font-bold text-rose-600">${money(x.amount)}</td>
+        <td class="py-2.5 px-4 text-right space-x-1">
+            <button onclick="editExpense('${x.id}')" class="p-1 text-slate-600 hover:text-blue-600"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteExpense('${x.id}')" class="p-1 text-slate-600 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`; }).join('');
+}
+
+// ---------- billing engine ----------
+function nextInvoiceNo() {
+    const c = getComp(), prefix = c.prefix || 'INV/';
+    const mine = invoices.filter(i => i.compId === c.id);
+    let n = mine.length + 101;
+    while (mine.some(i => i.invNo === prefix + n)) n++;
+    return prefix + n;
+}
+function newInvoice() {
+    editingInvoiceId = null;
+    document.getElementById('editingBanner').classList.add('hidden');
+    currentInvoiceTaxMode = 'gst'; currentSupply = 'intra';
+    const no = nextInvoiceNo();
+    document.getElementById('lblInvoiceNo').innerText = no;
+    document.getElementById('invDate').value = todayStr();
+    document.getElementById('invPeriod').value = curMonth();
+    document.getElementById('attMonthDays').value = daysInMonth(curMonth()); document.getElementById('attPresentDays').value = daysInMonth(curMonth());
+    document.getElementById('invPayMode').value = 'Credit / Udhaar'; document.getElementById('invTds').value = 0;
+    invoiceLineItems = [];
+    populateBillingDropdowns();
+    document.getElementById('invPartySelect').value = '';
+    onPartySelected();
+    setInvoiceTaxMode('gst');
+}
+function onPeriodChange() {
+    const k = document.getElementById('invPeriod').value; if (!k) return;
+    const d = daysInMonth(k);
+    document.getElementById('attMonthDays').value = d; document.getElementById('attPresentDays').value = d;
+    renderInvoiceBuilder(false);
+}
+function populateBillingDropdowns() {
+    const ps = document.getElementById('invPartySelect'), cs = document.getElementById('catalogServiceSelect');
+    const cur = ps.value;
+    const cp = parties.filter(p => p.compId === activeCompanyId), csv = services.filter(s => s.compId === activeCompanyId);
+    ps.innerHTML = `<option value="">-- Choose Client Party --</option>` + cp.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.phone)})</option>`).join('');
+    if (cur && cp.some(p => p.id === cur)) ps.value = cur;
+    cs.innerHTML = `<option value="">-- Select Guard Service Type --</option>` + csv.map(s => `<option value="${s.id}">${esc(s.name)} - ₹${s.rate}/${esc(s.unit)}</option>`).join('');
+}
+function setInvoiceTaxMode(mode) {
+    currentInvoiceTaxMode = mode;
+    const g = document.getElementById('btnModeGst'), n = document.getElementById('btnModeNonGst');
+    const on = 'py-2 text-xs font-bold rounded-lg border shadow-sm text-white ', off = 'py-2 text-xs font-bold rounded-lg border bg-slate-100 text-slate-700 border-slate-300';
+    if (mode === 'gst') { g.className = on + 'bg-blue-600 border-blue-600'; n.className = off; document.getElementById('invPrintTitle').innerText = 'TAX INVOICE'; document.getElementById('invPrintTypeBadge').innerText = 'GST B2B Invoice'; }
+    else { n.className = on + 'bg-emerald-600 border-emerald-600'; g.className = off; document.getElementById('invPrintTitle').innerText = 'ESTIMATE / BILL'; document.getElementById('invPrintTypeBadge').innerText = 'Non-GST Estimate'; }
+    document.getElementById('supplyTypeBox').style.display = mode === 'gst' ? 'block' : 'none';
+    setSupplyType(currentSupply, true);
+    renderInvoiceBuilder();
+}
+function setSupplyType(t, skip) {
+    currentSupply = t;
+    const a = document.getElementById('btnIntra'), b = document.getElementById('btnInter');
+    const on = 'py-1.5 text-[11px] font-bold rounded-lg border bg-blue-600 text-white border-blue-600', off = 'py-1.5 text-[11px] font-bold rounded-lg border bg-slate-100 text-slate-700 border-slate-300';
+    a.className = t === 'intra' ? on : off; b.className = t === 'inter' ? on : off;
+    if (!skip) calculateTotals();
+}
+function onPartySelected() {
+    const id = document.getElementById('invPartySelect').value;
+    const box = document.getElementById('invPartyDetailsBox');
+    const n = document.getElementById('invPrintPartyName'), a = document.getElementById('invPrintPartyAddress'), g = document.getElementById('invPrintPartyGst');
+    const p = parties.find(x => x.id === id);
+    if (!p) { box.innerHTML = `<span class="text-slate-400 italic">Upar se client select karein.</span>`; n.innerText = '-- Select Client Party --'; a.innerText = ''; g.innerText = ''; return; }
+    box.innerHTML = `<div><b>${esc(p.name)}</b></div><div>${esc(p.address)}</div><div>Ph: ${esc(p.phone)}</div>${p.gstin ? `<div class="font-mono">GSTIN: ${esc(p.gstin)}</div>` : ''}`;
+    n.innerText = p.name; a.innerText = p.address + ' | Ph: ' + p.phone; g.innerText = 'GSTIN: ' + (p.gstin || 'Unregistered / B2C');
+}
+function addAttendanceServiceToBill() {
+    const id = document.getElementById('catalogServiceSelect').value;
+    if (!id) return alert('Please select a guard service post.');
+    const s = services.find(x => x.id === id); if (!s) return;
+    invoiceLineItems.push({ name: s.name + (s.desc ? ' - ' + s.desc : ''), sac: s.sac || '998525',
+        guards: parseFloat(document.getElementById('attGuards').value) || 1,
+        monthDays: parseFloat(document.getElementById('attMonthDays').value) || 30,
+        presentDays: parseFloat(document.getElementById('attPresentDays').value) || 0,
+        rate: s.rate, unit: s.unit, gst: s.gst });
+    renderInvoiceBuilder();
+}
+function addBlankInvoiceRow() {
+    const md = parseFloat(document.getElementById('attMonthDays').value) || 30;
+    invoiceLineItems.push({ name: 'Security Duty Post', sac: '998525', guards: 1, monthDays: md, presentDays: md, rate: 15000, unit: 'Per Month', gst: 18 });
+    renderInvoiceBuilder();
+}
+function removeInvoiceRow(i) { invoiceLineItems.splice(i, 1); renderInvoiceBuilder(); }
+
+function renderInvoiceBuilder(redraw = true) {
+    const c = getComp();
+    document.getElementById('invPrintCompName').innerText = c.name;
+    document.getElementById('invPrintCompTagline').innerText = c.tagline || '';
+    document.getElementById('invPrintCompAddress').innerText = c.address;
+    document.getElementById('invPrintCompContact').innerText = 'Ph: ' + c.phone + (c.email ? ' | Email: ' + c.email : '');
+    document.getElementById('invPrintCompGst').innerText = (currentInvoiceTaxMode === 'gst' ? 'GSTIN: ' + (c.gstin || 'Unregistered') : '') + (c.udyam ? (currentInvoiceTaxMode === 'gst' ? ' | ' : '') + 'PSARA/Reg: ' + c.udyam : '');
+    document.getElementById('invSignCompanyName').innerText = c.name;
+    document.getElementById('invPrintTerms').innerText = c.terms || DEFAULT_TERMS;
+    document.getElementById('invPrintBankInfo').innerText = 'Bank: ' + (c.bank || 'N/A');
+    document.getElementById('invPrintUpiInfo').innerText = 'UPI ID: ' + (c.upi || 'N/A');
+    document.getElementById('invPrintPayMode').innerText = document.getElementById('invPayMode').value;
+    document.getElementById('invPrintDate').innerText = fmtDate(document.getElementById('invDate').value);
+    document.getElementById('invPrintPeriod').innerText = monthLabel(document.getElementById('invPeriod').value);
+    document.getElementById('invPrintNo').innerText = document.getElementById('lblInvoiceNo').innerText;
+    document.getElementById('invPrintLogoBox').innerHTML = c.logo ? `<img src="${c.logo}" class="w-full h-full object-contain p-0.5">` : `<i class="fa-solid fa-shield-halved text-2xl text-slate-400"></i>`;
+    const showGst = currentInvoiceTaxMode === 'gst';
+    document.querySelectorAll('.gst-col').forEach(el => el.style.display = showGst ? 'table-cell' : 'none');
+
+    if (redraw) {
+        const tb = document.getElementById('invItemsTableBody');
+        if (!invoiceLineItems.length) { tb.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">Koi guard attendance item nahi. Left panel se add karein.</td></tr>`; }
+        else tb.innerHTML = invoiceLineItems.map((it, i) => `<tr class="hover:bg-slate-50">
+            <td class="py-3 px-2 text-center text-slate-500 font-bold">${i + 1}</td>
+            <td class="py-3 px-2"><input type="text" value="${esc(it.name)}" oninput="invoiceLineItems[${i}].name = this.value" class="w-full px-2 py-1 text-xs border border-slate-300 rounded font-medium">
+                <div id="rowCap_${i}" class="text-[10px] text-slate-500 mt-1"></div></td>
+            <td class="py-3 px-2 text-center"><input type="text" value="${esc(it.sac)}" oninput="invoiceLineItems[${i}].sac = this.value" class="w-16 px-1 py-1 text-xs font-mono text-center border border-slate-300 rounded"></td>
+            <td class="py-3 px-2 text-center"><input type="number" min="1" value="${it.guards || 1}" oninput="invoiceLineItems[${i}].guards = parseFloat(this.value)||0; calculateTotals();" class="w-12 px-1 py-1 text-xs text-center border border-slate-300 rounded font-bold"></td>
+            <td class="py-3 px-2 text-center"><div class="flex items-center space-x-1 justify-center">
+                <input type="number" step="0.5" value="${it.presentDays}" oninput="invoiceLineItems[${i}].presentDays = parseFloat(this.value)||0; calculateTotals();" class="w-12 px-1 py-1 text-xs text-center border border-slate-300 rounded font-bold text-blue-700">
+                <span class="text-slate-400">/</span>
+                <input type="number" value="${it.monthDays}" oninput="invoiceLineItems[${i}].monthDays = parseFloat(this.value)||30; calculateTotals();" class="w-12 px-1 py-1 text-xs text-center border border-slate-300 rounded"></div></td>
+            <td class="py-3 px-2 text-right"><input type="number" step="0.01" value="${it.rate}" oninput="invoiceLineItems[${i}].rate = parseFloat(this.value)||0; calculateTotals();" class="w-24 px-2 py-1 text-xs text-right border border-slate-300 rounded font-bold">
+                <select onchange="invoiceLineItems[${i}].unit = this.value; calculateTotals();" class="mt-1 w-24 px-1 py-0.5 text-[10px] bg-white border border-slate-300 rounded">
+                    ${['Per Month','Per Shift','Per Guard'].map(u => `<option ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></td>
+            <td class="py-3 px-2 text-center gst-col" style="display:${showGst ? 'table-cell' : 'none'};">
+                <select onchange="invoiceLineItems[${i}].gst = parseFloat(this.value)||0; calculateTotals();" class="px-1 py-1 text-xs bg-white border border-slate-300 rounded">
+                    ${[0,5,12,18].map(r => `<option value="${r}" ${Number(it.gst) === r ? 'selected' : ''}>${r}%</option>`).join('')}</select></td>
+            <td class="py-3 px-2 text-right font-mono font-bold text-slate-900 text-sm" id="rowTotal_${i}"></td>
+            <td class="py-3 px-1 text-right no-print"><button onclick="removeInvoiceRow(${i})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+    }
+    calculateTotals();
+}
+function calculateTotals() {
+    invoiceLineItems.forEach((it, i) => {
+        const a = document.getElementById('rowTotal_' + i); if (a) a.innerText = money(itemAmount(it));
+        const cap = document.getElementById('rowCap_' + i);
+        if (cap) cap.innerHTML = it.unit === 'Per Shift' ? `${it.guards || 1} guard × <b>${it.presentDays}</b> shifts` : `${it.guards || 1} guard × <b class="text-blue-700">${it.presentDays}</b> duty days out of <b>${it.monthDays}</b>`;
+    });
+    const tdsPct = parseFloat(document.getElementById('invTds').value) || 0;
+    const t = computeTotals(invoiceLineItems, currentInvoiceTaxMode, tdsPct);
+    document.getElementById('invSubtotal').innerText = money(t.subtotal);
+    let h = '';
+    if (currentInvoiceTaxMode === 'gst') for (const [rate, amt] of Object.entries(t.taxMap)) {
+        if (currentSupply === 'inter') h += `<div class="flex justify-between text-slate-600"><span>IGST @ ${rate}%:</span><span class="font-mono">${money(amt)}</span></div>`;
+        else h += `<div class="flex justify-between text-slate-600"><span>CGST @ ${(rate / 2).toFixed(1)}%:</span><span class="font-mono">${money(amt / 2)}</span></div><div class="flex justify-between text-slate-600"><span>SGST @ ${(rate / 2).toFixed(1)}%:</span><span class="font-mono">${money(amt / 2)}</span></div>`;
+    }
+    document.getElementById('invGstSummaryRows').innerHTML = h;
+    document.getElementById('invGrandTotal').innerText = money(t.grand);
+    document.getElementById('invTdsRows').innerHTML = tdsPct > 0 ? `<div class="flex justify-between text-slate-600"><span>Less: TDS @ ${tdsPct}% (on subtotal):</span><span class="font-mono">- ${money(t.tds)}</span></div><div class="flex justify-between font-bold border-t border-slate-300 pt-1"><span>Net Receivable:</span><span class="font-mono">${money(t.net)}</span></div>` : '';
+    document.getElementById('invAmountWords').innerText = amountInWords(t.grand);
+    renderQr(t.net);
+}
+function renderQr(amount) {
+    const box = document.getElementById('invQrBox'); box.innerHTML = '';
+    const c = getComp();
+    if (!c.upi || document.getElementById('invPayMode').value !== 'UPI / QR Code' || typeof QRCode === 'undefined') return;
+    let url = 'upi://pay?pa=' + encodeURIComponent(c.upi) + '&pn=' + encodeURIComponent(c.name) + '&cu=INR';
+    if (amount > 0) url += '&am=' + amount.toFixed(2);
+    url += '&tn=' + encodeURIComponent('Invoice ' + document.getElementById('lblInvoiceNo').innerText);
+    try { new QRCode(box, { text: url, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
+        const cap = document.createElement('div'); cap.className = 'text-[9px] text-center text-slate-500 mt-0.5'; cap.innerText = 'Scan & Pay'; box.appendChild(cap); } catch (e) {}
+}
+
+function reverseInvoiceEffects(inv) {
+    if (inv.payMode === 'Credit / Udhaar') { const p = parties.find(x => x.id === inv.partyId); if (p) setNet(p, netOfParty(p) - invNet(inv)); }
+}
+function saveAndRecordInvoice() {
+    const partyId = document.getElementById('invPartySelect').value;
+    if (!partyId) return alert('Select client party.');
+    const items = invoiceLineItems.filter(it => it.name.trim()).map(it => ({ ...it, name: it.name.trim() }));
+    if (!items.length) return alert('Kam se kam ek guard attendance item add karein.');
+    const period = document.getElementById('invPeriod').value || curMonth();
+    const tdsPct = parseFloat(document.getElementById('invTds').value) || 0;
+    const payMode = document.getElementById('invPayMode').value;
+    const invNo = document.getElementById('lblInvoiceNo').innerText;
+    const t = computeTotals(items, currentInvoiceTaxMode, tdsPct);
+    // duplicate warning: same client + same month + same firm
+    const dup = invoices.find(i => i.compId === activeCompanyId && i.partyId === partyId && invMonth(i) === period && i.id !== editingInvoiceId);
+    if (dup && !confirm(`Is client ke liye ${monthLabel(period)} ka invoice (${dup.invNo}) pehle se bana hua hai. Phir bhi naya save karein?`)) return;
+
+    const old = editingInvoiceId ? invoices.find(i => i.id === editingInvoiceId) : null;
+    if (old) { reverseInvoiceEffects(old); invoices = invoices.filter(i => i.id !== old.id); }
+    if (payMode === 'Credit / Udhaar') { const p = parties.find(x => x.id === partyId); if (p) setNet(p, netOfParty(p) + t.net); }
+    invoices.push({ id: old ? old.id : 'INV_' + Date.now(), compId: activeCompanyId, invNo, partyId, date: document.getElementById('invDate').value, period, payMode,
+        taxMode: currentInvoiceTaxMode, supply: currentSupply, tdsPct, items, subtotal: t.subtotal, tax: t.totalTax, total: t.grand, tds: t.tds, net: t.net });
+    saveAll(); renderAll();
+    alert(`Invoice ${invNo} ${old ? 'update' : 'record'} ho gaya!`);
+    newInvoice();
+}
+
+// ---------- history ----------
+function renderHistoryTable() {
+    const tb = document.getElementById('historyTableBody');
+    const q = (document.getElementById('searchInvoices').value || '').toLowerCase();
+    const list = invoices.filter(i => i.compId === activeCompanyId).filter(i => { const p = parties.find(x => x.id === i.partyId); return (i.invNo || '').toLowerCase().includes(q) || (p && p.name.toLowerCase().includes(q)); })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Koi invoice nahi mila.</td></tr>`; return; }
+    tb.innerHTML = list.map(i => { const p = parties.find(x => x.id === i.partyId), full = Array.isArray(i.items); return `<tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-4 font-mono font-bold text-blue-700">${esc(i.invNo)}</td>
+        <td class="py-2.5 px-3 font-mono">${esc(fmtDate(i.date) || '-')}</td>
+        <td class="py-2.5 px-3">${esc(monthLabel(invMonth(i)) || '-')}</td>
+        <td class="py-2.5 px-3 font-semibold">${p ? esc(p.name) : '<span class="text-slate-400">(deleted client)</span>'}</td>
+        <td class="py-2.5 px-3">${esc(i.payMode || '-')}</td>
+        <td class="py-2.5 px-3 text-right font-bold">${money(i.total)}${i.tds ? `<div class="text-[10px] font-normal text-slate-500">Net ${money(invNet(i))}</div>` : ''}</td>
+        <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+            ${full ? `<button onclick="loadInvoice('${i.id}')" class="px-2 py-1 text-[11px] bg-blue-100 text-blue-700 rounded font-semibold">Open / Edit</button><button onclick="loadInvoice('${i.id}', true)" class="px-2 py-1 text-[11px] bg-slate-800 text-white rounded font-semibold">Print</button>` : `<span class="text-[11px] text-slate-400">purana format</span>`}
+            <button onclick="deleteInvoice('${i.id}')" class="p-1 text-slate-600 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`; }).join('');
+}
+function loadInvoice(id, doPrint) {
+    const inv = invoices.find(i => i.id === id); if (!inv || !Array.isArray(inv.items)) return;
+    switchTab('billing');
+    editingInvoiceId = inv.id;
+    invoiceLineItems = inv.items.map(it => ({ ...it }));
+    currentSupply = inv.supply || 'intra';
+    document.getElementById('lblInvoiceNo').innerText = inv.invNo;
+    document.getElementById('invDate').value = inv.date || todayStr();
+    document.getElementById('invPeriod').value = invMonth(inv) || curMonth();
+    document.getElementById('invPayMode').value = inv.payMode || 'Credit / Udhaar';
+    document.getElementById('invTds').value = inv.tdsPct || 0;
+    populateBillingDropdowns();
+    document.getElementById('invPartySelect').value = inv.partyId;
+    onPartySelected();
+    const b = document.getElementById('editingBanner'); b.innerText = 'Editing saved invoice ' + inv.invNo + ' — save karne par update hoga.'; b.classList.remove('hidden');
+    setInvoiceTaxMode(inv.taxMode || 'gst');
+    if (doPrint) setTimeout(() => window.print(), 300);
+}
+function deleteInvoice(id) {
+    const inv = invoices.find(i => i.id === id); if (!inv) return;
+    if (!confirm(`Invoice ${inv.invNo} delete karein? Client khata balance wapas adjust hoga.`)) return;
+    reverseInvoiceEffects(inv);
+    invoices = invoices.filter(i => i.id !== id);
+    if (editingInvoiceId === id) newInvoice();
+    saveAll(); renderAll();
+}
+
+// ---------- dashboard ----------
+function renderDashboard() {
+    const c = getComp();
+    const ci = invoices.filter(i => i.compId === activeCompanyId), cp = payroll.filter(p => p.compId === activeCompanyId), ce = expenses.filter(x => x.compId === activeCompanyId);
+    const months = new Set([curMonth()]);
+    ci.forEach(i => invMonth(i) && months.add(invMonth(i))); cp.forEach(p => months.add(p.monthKey)); ce.forEach(x => x.date && months.add(x.date.slice(0, 7)));
+    const sorted = [...months].sort().reverse();
+    if (dashMonth !== 'ALL' && !months.has(dashMonth)) dashMonth = curMonth();
+    document.getElementById('dashMonthSelect').innerHTML = `<option value="ALL" ${dashMonth === 'ALL' ? 'selected' : ''}>All Time</option>` + sorted.map(m => `<option value="${m}" ${m === dashMonth ? 'selected' : ''}>${esc(monthLabel(m))}</option>`).join('');
+
+    const inM = (k) => dashMonth === 'ALL' || k === dashMonth;
+    const fi = ci.filter(i => inM(invMonth(i))), fp = cp.filter(p => inM(p.monthKey)), fe = ce.filter(x => inM((x.date || '').slice(0, 7)));
+    const billing = fi.reduce((s, i) => s + invBase(i), 0);
+    const salary = fp.reduce((s, p) => s + grossOf(p), 0), salaryNet = fp.reduce((s, p) => s + netPay(p), 0);
+    const exp = fe.reduce((s, x) => s + x.amount, 0);
+    const guards = new Set(fp.map(p => (p.name + '|' + p.phone).toLowerCase())).size;
+    const receivable = parties.filter(p => p.compId === activeCompanyId && p.balType === 'receivable').reduce((s, p) => s + p.balance, 0);
+
+    document.getElementById('kpiReceivable').innerText = money(receivable);
+    document.getElementById('kpiBilling').innerText = money(billing);
+    document.getElementById('kpiBillingSub').innerText = fi.length + ' invoices • GST extra, profit me count nahi';
+    document.getElementById('kpiSalaryTotal').innerText = money(salary);
+    document.getElementById('kpiSalarySub').innerText = 'Net payable: ' + money(salaryNet);
+    document.getElementById('kpiExpenseTotal').innerText = money(exp);
+    document.getElementById('kpiGuardsCount').innerText = guards + ' Guards';
+
+    const profit = billing - salary - exp, b = document.getElementById('dashNetProfitBadge');
+    b.className = 'text-sm font-bold ' + (profit >= 0 ? 'text-emerald-300' : 'text-rose-300');
+    b.innerText = (profit >= 0 ? '+' : '-') + money(Math.abs(profit)) + (profit >= 0 ? ' (Profit)' : ' (Loss)');
+
+    // 6-month graph
+    const end = dashMonth === 'ALL' ? curMonth() : dashMonth;
+    const keys = []; for (let i = 5; i >= 0; i--) keys.push(shiftMonth(end, -i));
+    const data = keys.map(k => ({ k, bill: ci.filter(i => invMonth(i) === k).reduce((s, i) => s + invBase(i), 0),
+        cost: cp.filter(p => p.monthKey === k).reduce((s, p) => s + grossOf(p), 0) + ce.filter(x => (x.date || '').slice(0, 7) === k).reduce((s, x) => s + x.amount, 0) }));
+    const max = Math.max(1, ...data.map(d => Math.max(d.bill, d.cost)));
+    document.getElementById('dashboardGraphContainer').innerHTML = data.map(d => `
+        <div class="flex-1 flex flex-col items-center justify-end h-full px-1">
+            <div class="flex items-end space-x-1 h-44">
+                <div class="flex flex-col items-center justify-end h-full"><div class="text-[9px] font-mono text-emerald-700">${d.bill ? shortNum(d.bill) : ''}</div><div class="w-6 bg-emerald-500 rounded-t" style="height:${Math.round(d.bill / max * 150)}px"></div></div>
+                <div class="flex flex-col items-center justify-end h-full"><div class="text-[9px] font-mono text-rose-600">${d.cost ? shortNum(d.cost) : ''}</div><div class="w-6 bg-rose-500 rounded-t" style="height:${Math.round(d.cost / max * 150)}px"></div></div>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-600 mt-1">${esc(monthLabel(d.k, true))}</div>
+        </div>`).join('');
+    document.getElementById('dashTermsPreview').innerText = c.terms || DEFAULT_TERMS;
+}
+
+// ---------- main render ----------
+function renderCompanyDirectory() {
+    document.getElementById('companyListContainer').innerHTML = companies.map(c => {
+        const act = c.id === activeCompanyId;
+        return `<div class="p-3.5 rounded-xl border ${act ? 'border-blue-600 bg-blue-50/40' : 'border-slate-200 bg-slate-50'}">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-3 overflow-hidden">
+                    <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">${c.logo ? `<img src="${c.logo}" class="w-full h-full object-contain">` : '<i class="fa-solid fa-shield-halved text-slate-400"></i>'}</div>
+                    <div class="overflow-hidden"><h4 class="font-bold text-slate-800 text-sm truncate">${esc(c.name)}</h4><p class="text-xs text-slate-500 truncate">${esc(c.tagline || c.address)}</p></div>
+                </div>
+                <div class="flex items-center space-x-1 shrink-0">
+                    ${act ? '<span class="text-[10px] text-blue-700 font-bold px-1">Active</span>' : `<button onclick="changeActiveCompany('${c.id}')" class="text-[11px] bg-white border border-slate-300 hover:bg-slate-100 px-2 py-1 rounded font-medium">Set Active</button>`}
+                    <button onclick="editCompany('${c.id}')" class="p-1.5 text-slate-600 hover:text-blue-600 bg-white border border-slate-200 rounded"><i class="fa-solid fa-pen text-xs"></i></button>
+                    <button onclick="deleteCompany('${c.id}')" class="p-1.5 text-slate-600 hover:text-red-600 bg-white border border-slate-200 rounded"><i class="fa-solid fa-trash text-xs"></i></button>
+                </div></div></div>`;
+    }).join('');
+}
+function renderAll() {
+    const sel = document.getElementById('activeCompanySelect'); sel.innerHTML = '';
+    const c = getComp(); activeCompanyId = c.id;
+    companies.forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; if (x.id === activeCompanyId) o.selected = true; sel.appendChild(o); });
+    document.querySelectorAll('.activeCompLabel').forEach(el => el.innerText = c.name);
+    document.getElementById('sidebarBrandName').innerText = c.name;
+    document.getElementById('dashCompanyName').innerText = c.name;
+    document.getElementById('dashCompanySub').innerText = (c.tagline ? c.tagline + ' • ' : '') + c.address;
+    document.getElementById('dashGstNumber').innerText = 'GSTIN: ' + (c.gstin || 'Not Registered');
+    document.getElementById('sidebarLogoBox').innerHTML = c.logo ? `<img src="${c.logo}" class="w-full h-full object-contain bg-white p-0.5">` : '<i class="fa-solid fa-shield-halved"></i>';
+    document.getElementById('dashLogoBox').innerHTML = c.logo ? `<img src="${c.logo}" class="w-full h-full object-contain bg-white p-1">` : '<i class="fa-solid fa-shield-halved text-3xl text-blue-300"></i>';
+    document.getElementById('navBadgeInvoices').innerText = invoices.filter(i => i.compId === activeCompanyId).length;
+    renderDashboard(); renderServicesTable(); renderPartiesTable(); renderPayrollTable(); renderExpensesTable(); renderHistoryTable(); renderCompanyDirectory();
+    populateBillingDropdowns();
+    renderInvoiceBuilder(false);
+}
+</script>
+</body>
+</html>
